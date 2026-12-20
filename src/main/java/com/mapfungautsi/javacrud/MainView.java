@@ -15,12 +15,14 @@ import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.Route;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Route("")
 @StyleSheet("styles.css")
 public class MainView extends VerticalLayout {
 
     private final ProductService productService;
+    private final ExternalProductService externalProductService;
 
     private final TextField nameField =
             new TextField("Product Name");
@@ -35,12 +37,16 @@ public class MainView extends VerticalLayout {
             new TextField("Category");
 
     private final Div productContainer = new Div();
+    private final Div externalContainer = new Div();
 
     private Product selectedProduct;
 
-    public MainView(ProductService productService) {
+    public MainView(
+            ProductService productService,
+            ExternalProductService externalProductService) {
 
         this.productService = productService;
+        this.externalProductService = externalProductService;
 
         setWidthFull();
         setPadding(false);
@@ -64,7 +70,6 @@ public class MainView extends VerticalLayout {
         );
 
         header.add(title, subtitle, student);
-
         add(header);
 
         // MAIN CONTENT
@@ -88,14 +93,13 @@ public class MainView extends VerticalLayout {
         );
 
         welcome.add(welcomeTitle, welcomeText);
-
         content.add(welcome);
 
         // PRODUCT FORM
         Div formCard = new Div();
         formCard.addClassName("beauty-form-card");
 
-        H2 formTitle = new H2("Add New Beauty Product");
+        H2 formTitle = new H2("Manage Beauty Products");
 
         nameField.setRequired(true);
 
@@ -151,7 +155,7 @@ public class MainView extends VerticalLayout {
 
         content.add(formCard);
 
-        // PRODUCT COLLECTION
+        // LOCAL PRODUCTS SECTION
         Div collection = new Div();
         collection.addClassName("beauty-collection");
 
@@ -160,7 +164,7 @@ public class MainView extends VerticalLayout {
         );
 
         Paragraph collectionText = new Paragraph(
-                "Handpicked beauty essentials for your everyday glow."
+                "Products stored in our own Glow Beauty Boutique database."
         );
 
         productContainer.addClassName("product-container");
@@ -173,12 +177,45 @@ public class MainView extends VerticalLayout {
 
         content.add(collection);
 
+        // EXTERNAL MARKETPLACE SECTION
+        Div externalSection = new Div();
+        externalSection.addClassName("beauty-collection");
+
+        H2 externalTitle = new H2(
+                "Marketplace A Products"
+        );
+
+        Paragraph externalDescription = new Paragraph(
+                "Products retrieved from our partner's REST API."
+        );
+
+        Paragraph sourceLabel = new Paragraph(
+                "External Supplier: Marketplace A | Student 73198"
+        );
+
+        Button refreshExternalButton = new Button(
+                "Refresh External Products",
+                event -> refreshExternalProducts()
+        );
+
+        externalContainer.addClassName("product-container");
+
+        externalSection.add(
+                externalTitle,
+                externalDescription,
+                sourceLabel,
+                refreshExternalButton,
+                externalContainer
+        );
+
+        content.add(externalSection);
+
         // FOOTER
         Div footer = new Div();
         footer.addClassName("beauty-footer");
 
         footer.setText(
-                "Glow Beauty Boutique | Student 73414"
+                "Glow Beauty Boutique | Student 73414 | Partner 73198"
         );
 
         content.add(footer);
@@ -186,14 +223,16 @@ public class MainView extends VerticalLayout {
         add(content);
 
         refreshProducts();
+        refreshExternalProducts();
     }
 
-    // DISPLAY PRODUCT CARDS
+    // DISPLAY LOCAL PRODUCT CARDS
     private void refreshProducts() {
 
         productContainer.removeAll();
 
-        var products = productService.getAllProducts();
+        List<Product> products =
+                productService.getAllProducts();
 
         if (products.isEmpty()) {
 
@@ -230,6 +269,10 @@ public class MainView extends VerticalLayout {
                                     : product.getCategory())
             );
 
+            Paragraph source = new Paragraph(
+                    "Source: Glow Beauty Boutique"
+            );
+
             Button editButton = new Button(
                     "Edit",
                     event -> selectProduct(product)
@@ -252,10 +295,73 @@ public class MainView extends VerticalLayout {
                     description,
                     price,
                     category,
+                    source,
                     actions
             );
 
             productContainer.add(card);
+        }
+    }
+
+    // DISPLAY EXTERNAL PRODUCTS
+    private void refreshExternalProducts() {
+
+        externalContainer.removeAll();
+
+        externalContainer.add(
+                new Paragraph("Loading Marketplace A products...")
+        );
+
+        List<ExternalProductService.ExternalProduct> products =
+                externalProductService.getExternalProducts();
+
+        externalContainer.removeAll();
+
+        if (products.isEmpty()) {
+
+            externalContainer.add(
+                    new Paragraph(
+                            "No external products available. " +
+                                    "Marketplace A may be temporarily unavailable."
+                    )
+            );
+
+            return;
+        }
+
+        for (ExternalProductService.ExternalProduct product : products) {
+
+            Div card = new Div();
+            card.addClassName("beauty-product-card");
+
+            H3 name = new H3(
+                    product.getName() == null
+                            ? "Unnamed Product"
+                            : product.getName()
+            );
+
+            Paragraph description = new Paragraph(
+                    product.getDescription() == null
+                            ? ""
+                            : product.getDescription()
+            );
+
+            Paragraph price = new Paragraph(
+                    "Price: " + product.getPrice()
+            );
+
+            Paragraph source = new Paragraph(
+                    "Source: Marketplace A | Student 73198"
+            );
+
+            card.add(
+                    name,
+                    description,
+                    price,
+                    source
+            );
+
+            externalContainer.add(card);
         }
     }
 
