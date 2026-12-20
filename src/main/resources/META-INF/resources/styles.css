@@ -1,0 +1,99 @@
+/* GLOW BEAUTY BOUTIQUE - NEW LAYOUT */
+
+.beauty-header {
+    width: 100%;
+    box-sizing: border-box;
+    background: linear-gradient(135deg, #b794f4, #f6b8dc);
+    color: white;
+    text-align: center;
+    padding: 45px 20px;
+}
+
+.beauty-header h1 {
+    color: white;
+    font-size: 42px;
+    margin-bottom: 10px;
+}
+
+.beauty-header p {
+    color: white;
+    font-size: 16px;
+}
+
+.beauty-content {
+    max-width: 1150px;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+.welcome-section {
+    width: 100%;
+    text-align: center;
+    padding: 30px 10px;
+}
+
+.welcome-section h2 {
+    color: #8956b3;
+}
+
+.beauty-form-card,
+.beauty-collection {
+    width: 100%;
+    box-sizing: border-box;
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 25px;
+    box-shadow: 0 8px 25px rgba(150, 110, 180, 0.12);
+}
+
+.product-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+.beauty-product-card {
+    background: linear-gradient(145deg, #fff8fc, #f3e8ff);
+    border: 1px solid #eadcf3;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 5px 15px rgba(150, 110, 180, 0.10);
+}
+
+.beauty-product-card h3 {
+    color: #8956b3;
+    margin-top: 0;
+}
+
+.beauty-product-card p {
+    color: #574663;
+}
+
+.beauty-product-card:hover {
+    box-shadow: 0 10px 25px rgba(150, 110, 180, 0.20);
+}
+
+.beauty-footer {
+    width: 100%;
+    text-align: center;
+    color: #8956b3;
+    padding: 25px;
+    box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+    .beauty-header h1 {
+        font-size: 30px;
+    }
+
+    .beauty-form-card,
+    .beauty-collection {
+        padding: 18px;
+    }
+
+    .product-container {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,165 +1,407 @@
 package com.mapfungautsi.javacrud;
 
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.dependency.StyleSheet;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.NumberField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.Route;
 
+import java.math.BigDecimal;
+
 @Route("")
+@StyleSheet("styles.css")
 public class MainView extends VerticalLayout {
 
-    private final ContactService contactService;
+    private final ProductService productService;
 
-    private final Grid<Contact> grid =
-            new Grid<>(Contact.class, false);
+    private final TextField nameField =
+            new TextField("Product Name");
 
-    private final TextField nameField = new TextField("Name");
-    private final TextField emailField = new TextField("Email");
+    private final TextField descriptionField =
+            new TextField("Description");
 
-    private Contact selectedContact;
+    private final NumberField priceField =
+            new NumberField("Price");
 
-    public MainView(ContactService contactService) {
+    private final TextField categoryField =
+            new TextField("Category");
 
-        this.contactService = contactService;
+    private final Div productContainer = new Div();
 
-        setSizeFull();
-        setPadding(true);
-        setSpacing(true);
+    private Product selectedProduct;
 
-        add(new H2("Contact Management System"));
+    public MainView(ProductService productService) {
 
-        nameField.setRequired(true);
-        emailField.setRequired(true);
+        this.productService = productService;
 
-        grid.addColumn(Contact::getName).setHeader("Name");
-        grid.addColumn(Contact::getEmail).setHeader("Email");
-        grid.setWidthFull();
+        setWidthFull();
+        setPadding(false);
+        setSpacing(false);
 
-        Button addButton =
-                new Button("Add Contact", event -> addContact());
+        getStyle().set("background", "#fff8fc");
+        getStyle().set("min-height", "100vh");
 
-        Button updateButton =
-                new Button("Update Contact", event -> updateContact());
+        // HEADER
+        Div header = new Div();
+        header.addClassName("beauty-header");
 
-        Button deleteButton =
-                new Button("Delete Contact", event -> deleteContact());
+        H1 title = new H1("Glow Beauty Boutique");
 
-        Button clearButton =
-                new Button("Clear", event -> clearForm());
-
-        grid.asSingleSelect().addValueChangeListener(event -> {
-
-            selectedContact = event.getValue();
-
-            if (selectedContact != null) {
-                nameField.setValue(selectedContact.getName());
-                emailField.setValue(selectedContact.getEmail());
-            }
-        });
-
-        HorizontalLayout form =
-                new HorizontalLayout(nameField, emailField);
-
-        form.setAlignItems(Alignment.END);
-
-        HorizontalLayout buttons =
-                new HorizontalLayout(
-                        addButton,
-                        updateButton,
-                        deleteButton,
-                        clearButton
-                );
-
-        add(form, buttons, grid);
-
-        refreshGrid();
-    }
-
-    private void addContact() {
-
-        if (!validForm()) return;
-
-        Contact contact = new Contact(
-                null,
-                nameField.getValue().trim(),
-                emailField.getValue().trim()
+        Paragraph subtitle = new Paragraph(
+                "Discover your glow, embrace your beauty"
         );
 
-        contactService.addContact(contact);
+        Paragraph student = new Paragraph(
+                "Cross-Application REST API Integration | Student ID: 73414"
+        );
 
-        refreshGrid();
-        clearForm();
+        header.add(title, subtitle, student);
 
-        Notification.show("Contact added successfully!");
+        add(header);
+
+        // MAIN CONTENT
+        VerticalLayout content = new VerticalLayout();
+
+        content.addClassName("beauty-content");
+        content.setWidthFull();
+        content.setPadding(true);
+        content.setSpacing(true);
+
+        // WELCOME SECTION
+        Div welcome = new Div();
+        welcome.addClassName("welcome-section");
+
+        H2 welcomeTitle = new H2(
+                "Welcome to Your Beauty Destination"
+        );
+
+        Paragraph welcomeText = new Paragraph(
+                "Explore skincare, fragrances, makeup and beauty essentials."
+        );
+
+        welcome.add(welcomeTitle, welcomeText);
+
+        content.add(welcome);
+
+        // PRODUCT FORM
+        Div formCard = new Div();
+        formCard.addClassName("beauty-form-card");
+
+        H2 formTitle = new H2("Add New Beauty Product");
+
+        nameField.setRequired(true);
+
+        priceField.setRequiredIndicatorVisible(true);
+        priceField.setMin(0);
+        priceField.setStep(0.01);
+
+        HorizontalLayout firstRow = new HorizontalLayout(
+                nameField,
+                categoryField
+        );
+
+        firstRow.setWidthFull();
+        firstRow.getStyle().set("flex-wrap", "wrap");
+
+        HorizontalLayout secondRow = new HorizontalLayout(
+                descriptionField,
+                priceField
+        );
+
+        secondRow.setWidthFull();
+        secondRow.getStyle().set("flex-wrap", "wrap");
+
+        Button addButton = new Button(
+                "Add Product",
+                event -> addProduct()
+        );
+
+        Button updateButton = new Button(
+                "Update Product",
+                event -> updateProduct()
+        );
+
+        Button clearButton = new Button(
+                "Clear",
+                event -> clearForm()
+        );
+
+        HorizontalLayout buttons = new HorizontalLayout(
+                addButton,
+                updateButton,
+                clearButton
+        );
+
+        buttons.getStyle().set("flex-wrap", "wrap");
+
+        formCard.add(
+                formTitle,
+                firstRow,
+                secondRow,
+                buttons
+        );
+
+        content.add(formCard);
+
+        // PRODUCT COLLECTION
+        Div collection = new Div();
+        collection.addClassName("beauty-collection");
+
+        H2 collectionTitle = new H2(
+                "Our Beauty Collection"
+        );
+
+        Paragraph collectionText = new Paragraph(
+                "Handpicked beauty essentials for your everyday glow."
+        );
+
+        productContainer.addClassName("product-container");
+
+        collection.add(
+                collectionTitle,
+                collectionText,
+                productContainer
+        );
+
+        content.add(collection);
+
+        // FOOTER
+        Div footer = new Div();
+        footer.addClassName("beauty-footer");
+
+        footer.setText(
+                "Glow Beauty Boutique | Student 73414"
+        );
+
+        content.add(footer);
+
+        add(content);
+
+        refreshProducts();
     }
 
-    private void updateContact() {
+    // DISPLAY PRODUCT CARDS
+    private void refreshProducts() {
 
-        if (selectedContact == null) {
-            Notification.show("Select a contact to update");
+        productContainer.removeAll();
+
+        var products = productService.getAllProducts();
+
+        if (products.isEmpty()) {
+
+            productContainer.add(
+                    new Paragraph(
+                            "No beauty products available yet."
+                    )
+            );
+
             return;
         }
 
-        if (!validForm()) return;
+        for (Product product : products) {
 
-        Contact updated = new Contact(
-                selectedContact.getId(),
-                nameField.getValue().trim(),
-                emailField.getValue().trim()
+            Div card = new Div();
+            card.addClassName("beauty-product-card");
+
+            H3 name = new H3(product.getName());
+
+            Paragraph description = new Paragraph(
+                    product.getDescription() == null
+                            ? ""
+                            : product.getDescription()
+            );
+
+            Paragraph price = new Paragraph(
+                    "Price: " + product.getPrice()
+            );
+
+            Paragraph category = new Paragraph(
+                    "Category: " +
+                            (product.getCategory() == null
+                                    ? ""
+                                    : product.getCategory())
+            );
+
+            Button editButton = new Button(
+                    "Edit",
+                    event -> selectProduct(product)
+            );
+
+            Button deleteButton = new Button(
+                    "Delete",
+                    event -> deleteProduct(product)
+            );
+
+            HorizontalLayout actions = new HorizontalLayout(
+                    editButton,
+                    deleteButton
+            );
+
+            actions.getStyle().set("flex-wrap", "wrap");
+
+            card.add(
+                    name,
+                    description,
+                    price,
+                    category,
+                    actions
+            );
+
+            productContainer.add(card);
+        }
+    }
+
+    // SELECT PRODUCT FOR EDITING
+    private void selectProduct(Product product) {
+
+        selectedProduct = product;
+
+        nameField.setValue(product.getName());
+
+        descriptionField.setValue(
+                product.getDescription() == null
+                        ? ""
+                        : product.getDescription()
         );
 
-        contactService.updateContact(
-                selectedContact.getId(),
+        priceField.setValue(
+                product.getPrice() == null
+                        ? null
+                        : product.getPrice().doubleValue()
+        );
+
+        categoryField.setValue(
+                product.getCategory() == null
+                        ? ""
+                        : product.getCategory()
+        );
+
+        Notification.show(
+                "Product selected. Update the details above."
+        );
+    }
+
+    // ADD PRODUCT
+    private void addProduct() {
+
+        if (!validForm()) {
+            return;
+        }
+
+        Product product = new Product(
+                nameField.getValue().trim(),
+                descriptionField.getValue().trim(),
+                BigDecimal.valueOf(priceField.getValue()),
+                categoryField.getValue().trim()
+        );
+
+        productService.addProduct(product);
+
+        clearForm();
+        refreshProducts();
+
+        Notification.show(
+                "Beauty product added successfully!"
+        );
+    }
+
+    // UPDATE PRODUCT
+    private void updateProduct() {
+
+        if (selectedProduct == null) {
+
+            Notification.show(
+                    "Please select a product to edit."
+            );
+
+            return;
+        }
+
+        if (!validForm()) {
+            return;
+        }
+
+        Product updated = new Product(
+                nameField.getValue().trim(),
+                descriptionField.getValue().trim(),
+                BigDecimal.valueOf(priceField.getValue()),
+                categoryField.getValue().trim()
+        );
+
+        Product result = productService.updateProduct(
+                selectedProduct.getId(),
                 updated
         );
 
-        refreshGrid();
-        clearForm();
-
-        Notification.show("Contact updated successfully!");
-    }
-
-    private void deleteContact() {
-
-        if (selectedContact == null) {
-            Notification.show("Select a contact to delete");
+        if (result == null) {
+            Notification.show("Product not found.");
             return;
         }
 
-        contactService.deleteContact(selectedContact.getId());
-
-        refreshGrid();
         clearForm();
+        refreshProducts();
 
-        Notification.show("Contact deleted successfully!");
+        Notification.show(
+                "Product updated successfully!"
+        );
     }
 
+    // DELETE PRODUCT
+    private void deleteProduct(Product product) {
+
+        boolean deleted = productService.deleteProduct(
+                product.getId()
+        );
+
+        if (!deleted) {
+            Notification.show("Product not found.");
+            return;
+        }
+
+        clearForm();
+        refreshProducts();
+
+        Notification.show(
+                "Product deleted successfully!"
+        );
+    }
+
+    // VALIDATE FORM
     private boolean validForm() {
 
-        if (nameField.getValue().isBlank()
-                || emailField.getValue().isBlank()) {
+        Double price = priceField.getValue();
 
-            Notification.show("Please enter both name and email");
+        if (nameField.getValue().isBlank()
+                || price == null
+                || !Double.isFinite(price)
+                || price < 0) {
+
+            Notification.show(
+                    "Please enter a valid product name and price."
+            );
+
             return false;
         }
 
         return true;
     }
 
-    private void refreshGrid() {
-        grid.setItems(contactService.getAllContacts());
-    }
-
+    // CLEAR FORM
     private void clearForm() {
 
-        selectedContact = null;
-        grid.asSingleSelect().clear();
+        selectedProduct = null;
 
         nameField.clear();
-        emailField.clear();
+        descriptionField.clear();
+        priceField.clear();
+        categoryField.clear();
     }
 }
