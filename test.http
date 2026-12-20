@@ -1,0 +1,7 @@
+POST http://localhost:8080/api/contacts
+Content-Type: application/json
+
+{
+  "name": "Alice Smith",
+  "email": "alice@example.com"
+}
