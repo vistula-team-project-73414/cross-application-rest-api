@@ -34,3 +34,6 @@ build/
 .vscode/
 ${project.build.directory}/
 src/main/frontend/generated/
+
+data/
+*.backup

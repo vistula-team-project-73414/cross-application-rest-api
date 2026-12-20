@@ -4,6 +4,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/contacts")
@@ -46,11 +47,9 @@ public class ContactRestController {
     public ResponseEntity<Contact> addContact(
             @RequestBody Contact contact) {
 
-        Contact savedContact =
-                contactService.addContact(contact);
+        Contact savedContact = contactService.addContact(contact);
 
-        return ResponseEntity.status(201)
-                .body(savedContact);
+        return ResponseEntity.status(201).body(savedContact);
     }
 
     // PUT /api/contacts/{id}
@@ -81,13 +80,14 @@ public class ContactRestController {
 
         return ResponseEntity.noContent().build();
     }
-    @GetMapping("/statistics")
-public java.util.Map<String, Object> getStatistics() {
 
-    return java.util.Map.of(
-            "totalCustomers", contactService.getTotalContacts(),
-            "contributorStudentId", "73198"
-    );
-   }
-}
+    // GET /api/contacts/statistics
+    @GetMapping("/statistics")
+    public Map<String, Object> getStatistics() {
+
+        return Map.of(
+                "totalCustomers", contactService.getTotalContacts(),
+                "contributorStudentId", "73198"
+        );
+    }
 }

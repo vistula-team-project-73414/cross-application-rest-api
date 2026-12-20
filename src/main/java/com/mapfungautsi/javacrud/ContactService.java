@@ -1,57 +1,28 @@
 package com.mapfungautsi.javacrud;
 
 import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class ContactService {
 
-    private final List<Contact> contacts = new ArrayList<>();
-    private Long nextId = 1L;
+    private final ContactRepository contactRepository;
 
-    public ContactService() {
-
-        contacts.add(
-                new Contact(
-                        nextId++,
-                        "Priveledge 73402",
-                        "73402@example.com"
-                )
-        );
-
-        contacts.add(
-                new Contact(
-                        nextId++,
-                        "John Brown",
-                        "john@example.com"
-                )
-        );
+    public ContactService(ContactRepository contactRepository) {
+        this.contactRepository = contactRepository;
     }
 
     public List<Contact> getAllContacts() {
-        return contacts;
+        return contactRepository.findAll();
     }
 
     public Contact getContact(Long id) {
-
-        for (Contact contact : contacts) {
-
-            if (contact.getId().equals(id)) {
-                return contact;
-            }
-        }
-
-        return null;
+        return contactRepository.findById(id).orElse(null);
     }
 
     public Contact addContact(Contact contact) {
-
-        contact.setId(nextId++);
-        contacts.add(contact);
-
-        return contact;
+        contact.setId(null);
+        return contactRepository.save(contact);
     }
 
     public Contact updateContact(Long id, Contact updatedContact) {
@@ -65,40 +36,24 @@ public class ContactService {
         existing.setName(updatedContact.getName());
         existing.setEmail(updatedContact.getEmail());
 
-        return existing;
+        return contactRepository.save(existing);
     }
 
     public boolean deleteContact(Long id) {
 
-        Contact existing = getContact(id);
-
-        if (existing == null) {
+        if (!contactRepository.existsById(id)) {
             return false;
         }
 
-        contacts.remove(existing);
-
+        contactRepository.deleteById(id);
         return true;
     }
 
     public List<Contact> searchByName(String name) {
-
-        List<Contact> result = new ArrayList<>();
-
-        for (Contact contact : contacts) {
-
-            if (contact.getName()
-                    .toLowerCase()
-                    .contains(name.toLowerCase())) {
-
-                result.add(contact);
-            }
-        }
-
-        return result;
+        return contactRepository.findByNameContainingIgnoreCase(name);
     }
 
     public int getTotalContacts() {
-        return contacts.size();
+        return Math.toIntExact(contactRepository.count());
     }
 }
